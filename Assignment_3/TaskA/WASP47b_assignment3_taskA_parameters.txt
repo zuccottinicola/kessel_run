@@ -1,0 +1,15 @@
+tm = TransmissionModel(
+    planet=Planet(planet_radius=1.14, planet_mass=1.11),
+    temperature_profile=Isothermal(T=1275),
+    chemistry=TaurexChemistry(fill_gases=['H2', 'He'], ratio=0.17)*,
+    star=BlackbodyStar(temperature=5552, radius=1.14),
+    atm_min_pressure=1e-3,
+    atm_max_pressure=1e6,
+    nlayers=100
+)
+
+*Chemistry was updated: 
+chemistry.addGas(ConstantGas('H2O', mix_ratio=H2O))
+chemistry.addGas(ConstantGas('CH4', mix_ratio=CH4))
+chemistry.addGas(ConstantGas('CO2', mix_ratio=CO2))
+chemistry.addGas(ConstantGas('CO', mix_ratio=CO))
