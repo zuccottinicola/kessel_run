@@ -1,0 +1,41 @@
+OUR MAIN REFERENCE FOR THE PARAMETERS IS arXiv:2505.20588 
+
+#defining profile type as constant in the calculated temperature
+profile_type = Isothermal(T=585)
+#defining the pressure profile basic 
+atm_min_pressure = 1e-3
+atm_max_pressure = 1e6
+nlayers = 100
+#chemistry composition
+H2O = 3.5e-3
+CH4 = 1e-6
+CO2 = 1.2e-6
+CO = 2.9e-6
+fill_gases = H2O,CH4,CO2,CO
+
+#####
+chemistry = TaurexChemistry(fill_gases=['H2', 'He'], ratio=0.176)
+#####
+
+chemistry.addGas(ConstantGas('H2O', mix_ratio=H2O))
+chemistry.addGas(ConstantGas('CH4', mix_ratio=CH4))
+chemistry.addGas(ConstantGas('CO2', mix_ratio=CO2))
+chemistry.addGas(ConstantGas('CO', mix_ratio=CO))
+
+########
+# Planet
+planet = Planet(planet_radius=0.96, planet_mass=0.096)
+
+# Star
+star = BlackbodyStar(temperature=4425, radius=0.67, metallicity = 1.05, mass = 0.683)
+#######
+
+tm = TransmissionModel(
+    planet=planet,
+    temperature_profile=profile_type,
+    chemistry=chemistry,
+    star=star,
+    atm_min_pressure=atm_min_pressure,
+    atm_max_pressure=atm_max_pressure,
+    nlayers=nlayers
+)
