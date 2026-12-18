@@ -1,7 +1,7 @@
 import taurex  # type: ignore
 from taurex.temperature import Isothermal
 import numpy
-from taurex.contributions import AbsorptionContribution, CIAContribution
+from taurex.contributions import AbsorptionContribution, CIAContribution, RayleighContribution
 from taurex.chemistry import TaurexChemistry, ConstantGas
 from taurex.planet import Planet
 from taurex.stellar import BlackbodyStar
@@ -10,8 +10,8 @@ import matplotlib.pyplot as plt
 
 from taurex.cache import OpacityCache,CIACache
 OpacityCache().clear_cache()
-OpacityCache().set_opacity_path("/data/taurex/xsecs")
-CIACache().set_cia_path("/data/taurex/CIA")
+OpacityCache().set_opacity_path("/ca/ext_volume/data/xsecs")
+CIACache().set_cia_path("/ca/ext_volume/data/CIA")
 
 
 #defining profile type as constant in the calculated temperature
@@ -56,14 +56,15 @@ tm = TransmissionModel(
 #######
 tm.add_contribution(AbsorptionContribution())
 tm.add_contribution(CIAContribution(cia_pairs=['H2-H2', 'H2-He']))
+tm.add_contribution(RayleighContribution())   
+
 tm.build()
 ########
 #######
 wngrid, rprs, tau, _ = tm.model()
 wlgrid = 10000 / wngrid[::-1]
 abs_only_rprs = rprs[::-1]
-
-with open("/root/kessel_run/Assignment_3/TaskA/WASP47b_assignment3_taskA_spectrum.dat", "w") as f:
+with open("/ca/ext_volume/comp_astro_26/Assignment_3/TaskA/WASP47b_assignment3_taskA_spectrum.dat", "w") as f:
    f.write("wavelength [mu m]\ttransit depth [(Rp/Rs)^2]\tuncertainty\n")
    for i in range(len(wlgrid)):
        f.write(f"{wlgrid[i]:.4f}\t{abs_only_rprs[i]:.6e}\t1e-5\n") 
@@ -73,12 +74,13 @@ print(f'Computed {len(wngrid)} spectral points.')
 print(f'Wavelength range: {wlgrid.min():.3f} to {wlgrid.max():.3f} um')
 #######
 plt.figure(figsize=(7, 4))
-plt.plot(wlgrid, abs_only_rprs, lw=1, label='Absorption only')
+plt.plot(wlgrid, abs_only_rprs, lw=1, label='Absorption + CIA + Rayleigh')
+plt.title('Transmission spectrum')
 plt.xscale('log')
 plt.xlabel('Wavelength (um)')
 plt.ylabel('$(R_p/R_s)^2$')
-plt.title('Transmission spectrum — absorption only')
 plt.legend()
 plt.grid(alpha=0.2)
+plt.savefig("transmission_spectrum.png")
 plt.show()
 
