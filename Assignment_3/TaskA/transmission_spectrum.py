@@ -21,10 +21,11 @@ atm_min_pressure = 1e-3
 atm_max_pressure = 1e6
 nlayers = 100
 #defining chemistry with random selection
-H2O = numpy.random.uniform(1e-8, 1e-2)
-CH4 = numpy.random.uniform(1e-8, 1e-2)
-CO2 = numpy.random.uniform(1e-8, 1e-2)
-CO = numpy.random.uniform(1e-8, 1e-2)
+H2O = 1e-3
+CH4 = 5e-6
+CO2 = 1e-6
+CO = 1e-6
+
 fill_gases = H2O,CH4,CO2,CO
 
 #####
