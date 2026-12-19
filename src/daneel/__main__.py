@@ -27,7 +27,7 @@ def main():
 
     actions.add_argument("--dream", action="store_true", help="Train a GAN to generate synthetic transit light curves")
     actions.add_argument("-d", "--detection", choices=["rf", "cnn"], help="Run exoplanet detection with the chosen algorithm")
-    actions.add_argument("-a", "--atmosphere", action="store_true", help="Run atmospheric characterisation")
+    actions.add_argument("-a", "--atmosphere", choices=["model", "retrieve"], help="Run atmospheric characterisation")
     parser.add_argument("-o", "--output", default="lc.png", help="Output image for --transit")
 
     args = parser.parse_args()
@@ -108,8 +108,17 @@ def main():
         cnn.model.save('tess_model_final.keras')
         np.save('optimal_threshold.npy', cnn.threshold)
 
-    elif args.atmosphere:
-        parser.error("atmospheric characterisation is not implemented yet; use --transit")
+    
+    elif args.atmosphere == "model":
+        from daneel.atmosphere.forward_model import ForwardModel
+
+        fm = ForwardModel(input_pars['atmosphere'])
+        fm.compute()
+        fm.save()
+
+    elif args.atmosphere == "retrieve":
+        parser.error("atmospheric retrieval is not implemented yet; use -a model")
+
 
     finish = datetime.now(timezone.utc)
     print(f"Daneel completed in {(finish - start).total_seconds():.2f}s")

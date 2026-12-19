@@ -30,6 +30,7 @@ pip install -e '.[dev,docs]'
 ```bash
 pip install '.[cnn]'  # CNN detection
 pip install '.[gan]'  # GAN generation
+pip install '.[atmo]'  # Atmospheric models (TauREx)
 ```
 ## Usage
 
@@ -44,7 +45,7 @@ daneel -i <input_file> --transit [--output lightcurve.png]
 - `-i, --input`: Input parameter file (required)
 - `-t, --transit`: Generate a transit light curve from the YAML input
 - `-d, --detection {rf,cnn}`: Run exoplanet detection with the chosen algorithm (`rf` = Random Forest; `cnn` = Convolutional Neural Network)
-- `-a, --atmosphere`: Reserved for the course atmosphere exercise
+- `-a, --atmosphere {model,retrieve}`: Run an atmospheric forward model with TauREx (`model`); `retrieve` is not implemented yet
 - `-o, --output`: Output path for the transit plot (default: `lc.png`)
   
 ### Plot the light curve
@@ -110,6 +111,23 @@ The trained model, optimal threshold, confusion matrix, training history and sam
 
 The CNN (`-d cnn`) needs TensorFlow 
 
+### Atmospheric forward model (Assignment 3, Task E)
+
+Compute the transmission spectrum of a planet with TauREx:
+
+```bash
+daneel -i Assignment_3/TaskE/parameters_taskE.yaml -a model
+```
+
+The YAML file contains the planet, the star, the atmosphere and the name of the
+output file. Before running, change `opacity_path` and `cia_path` to the folders
+of your computer.
+
+The output has three columns: wavelength (um), transit depth (Rp/Rs)^2 and
+uncertainty (10 ppm). It is saved in the current working directory.
+
+The model is implemented by the class `ForwardModel` in `daneel.atmosphere.forward_model`.
+
 ### Examples
 ```bash
 # Plot a transit light curve
@@ -121,8 +139,8 @@ daneel -i examples/parameters_taskG.yaml --detection rf
 # Run CNN detection on the TESS dataset
 daneel -i examples/parameters_taskH.yaml --detection cnn
 
-# Run atmospheric characterisation (not implemented yet)
-daneel -i examples/params.yaml --atmosphere
+# Run the atmospheric forward model
+daneel -i Assignment_3/TaskE/parameters_taskE.yaml -a model
 ```
 ## Input File Format
 

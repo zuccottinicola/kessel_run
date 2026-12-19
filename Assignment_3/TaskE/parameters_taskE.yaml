@@ -1,0 +1,34 @@
+atmosphere:
+  # where TauREx finds the absorption tables
+  opacity_path: "/ca26/ext_volume/data/xsecs"
+  cia_path: "/ca26/ext_volume/data/CIA"
+
+  # name of the file that we save
+  output_file: "WASP47b_assignment3_taskE_spectrum.dat"
+
+  planet:
+    radius: 1.14         # Jupiter radii
+    mass: 1.11           # Jupiter masses
+
+  star:
+    temperature: 5552    # K
+    radius: 1.14         # Sun radii
+
+  temperature: 1275      # K, same at every height (isothermal)
+
+  pressure:
+    min: 1.0e-3          # Pa, top of the atmosphere
+    max: 1.0e+6          # Pa, bottom of the atmosphere (10 bar)
+    nlayers: 100         # number of layers
+
+  fill_gases: ["H2", "He"]
+  he_h2_ratio: 0.17      # how much He for each H2
+
+  # abundance of each molecule (mixing ratio)
+  gases:
+    H2O: 1.0e-3
+    CH4: 5.0e-6
+    CO2: 1.0e-6
+    CO: 1.0e-6
+
+  cia_pairs: ["H2-H2", "H2-He"]
