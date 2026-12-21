@@ -47,13 +47,12 @@ tm.add_contribution(AbsorptionContribution())
 tm.add_contribution(CIAContribution(cia_pairs=["H2-H2", "H2-He"]))
 tm.add_contribution(RayleighContribution())
 tm.build()
-tm.initialize_profiles()   # fix dell'errore 'nlayers'
+tm.initialize_profiles()   
 
 opt = MultiNestOptimizer(multi_nest_path="chains/", num_live_points=N_LIVE)
 opt.set_model(tm)
 opt.set_observed(obs)
-priors = {"planet_radius": (0.8, 1.6, "linear"), "T": (500.0, 2000.0, "linear"),
-          **{g: (1e-9, 1e-1, "log") for g in GASES}}
+priors = {"planet_radius": (0.8, 1.6, "linear"), "T": (500.0, 2000.0, "linear"), **{g: (1e-9, 1e-1, "log") for g in GASES}}
 for n, (lo_, hi_, mode) in priors.items():
     opt.enable_fit(n)
     opt.set_boundary(n, [lo_, hi_])
@@ -67,8 +66,8 @@ if rank == 0:
 
     f = max(glob.glob("chains/**/*post_equal_weights.dat", recursive=True), key=os.path.getmtime)
     
-    samples = np.loadtxt(f)[:, :len(names)]          # abbondanze già in log10
-    base = [n.replace("log_", "") for n in names]            # 'log_H2O' -> 'H2O'
+    samples = np.loadtxt(f)[:, :len(names)]          
+    base = [n.replace("log_", "") for n in names]            
     truth = np.array([np.log10(TRUTH[b]) if b in GASES else TRUTH[b] for b in base])
     labels = [f"log10 {b}" if b in GASES else b for b in base]
     """truth = np.array([np.log10(TRUTH[n]) if n in GASES else TRUTH[n] for n in names])
@@ -82,16 +81,14 @@ if rank == 0:
     print(open("assignment3_taskC.txt").read())
 
     # posterior
-    fig = corner.corner(samples, labels=labels, truths=truth,
-                        quantiles=[0.16, 0.5, 0.84], show_titles=True)
+    fig = corner.corner(samples, labels=labels, truths=truth, quantiles=[0.16, 0.5, 0.84], show_titles=True)
     fig.savefig("assignment3_taskC_posterior.png", dpi=120)
 
     # spettro retrieved vs input
     opt.update_model(med)
     wng, rprs, _, _ = tm.model()
     wl_m, dep_m = 10000 / wng[::-1], rprs[::-1]
-    fig, (a1, a2) = plt.subplots(2, 1, figsize=(8, 6), sharex=True,
-                                gridspec_kw={"height_ratios": [3, 1]})
+    fig, (a1, a2) = plt.subplots(2, 1, figsize=(8, 6), sharex=True, gridspec_kw={"height_ratios": [3, 1]})
     a1.plot(wl, depth, lw=1, label="input (Task A)")
     a1.plot(wl_m, dep_m, lw=1, ls="--", label="retrieved")
     a1.set_ylabel(r"$(R_p/R_s)^2$"); a1.legend()
@@ -101,12 +98,10 @@ if rank == 0:
 
     # scatter input vs retrieved
     fig, axes = plt.subplots(1, 3, figsize=(13, 4))
-    for ax, (title, keys) in zip(axes, [("log10 abbondanze", GASES), ("T [K]", ["T"]),
-                                        ("raggio [R_J]", ["planet_radius"])]):
+    for ax, (title, keys) in zip(axes, [("log10 abbondanze", GASES), ("T [K]", ["T"]), ("raggio [R_J]", ["planet_radius"])]):
         for k in keys:
             i = names.index(k)
-            ax.errorbar(truth[i], med[i], yerr=[[med[i]-lo[i]], [hi[i]-med[i]]],
-                        fmt="o", capsize=3, label=k)
+            ax.errorbar(truth[i], med[i], yerr=[[med[i]-lo[i]], [hi[i]-med[i]]], fmt="o", capsize=3, label=k)
         t0 = truth[names.index(keys[0])]
         ax.axline((t0, t0), slope=1, color="k", ls="--", lw=0.8)
         ax.set_title(title); ax.set_xlabel("input"); ax.set_ylabel("retrieved"); ax.legend()
