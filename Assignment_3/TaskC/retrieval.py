@@ -15,12 +15,10 @@ from taurex.data.spectrum.observed import ObservedSpectrum
 from mpi4py import MPI
 rank = MPI.COMM_WORLD.Get_rank()
 
-# ---- configurazione --------------------------------------------------------
 SPEC = "../TaskA/WASP47b_assignment3_taskA_spectrum.dat"
 GASES = ["H2O", "CH4", "CO2", "CO"]
 N_LIVE, N_BINS = 200, 150
 
-# !!! METTI QUI i valori scritti in WASP47b_assignment3_taskA_parameters.txt
 TRUTH = {"H2O": 1e-3, "CH4": 5e-6, "CO2": 1e-6, "CO": 1e-6, "T": 1275.0, "planet_radius": 1.14}
 
 os.makedirs("chains", exist_ok=True)
@@ -28,7 +26,6 @@ OpacityCache().clear_cache()
 OpacityCache().set_opacity_path("/ca/ext_volume/data/xsecs")
 CIACache().set_cia_path("/ca/ext_volume/data/CIA")
 
-# ---- spettro di input rebinnato -------------------------------------------
 wl, depth, err = np.loadtxt(SPEC, skiprows=1, unpack=True)
 edges = np.geomspace(wl.min(), wl.max() * 1.0001, N_BINS + 1)
 idx = np.digitize(wl, edges) - 1
@@ -37,7 +34,6 @@ rows = [(wl[idx == i].mean(), depth[idx == i].mean(), err[0])
 np.savetxt("chains/input_binned.dat", rows)
 obs = ObservedSpectrum("chains/input_binned.dat")
 
-# ---- modello diretto -------------------------------------------------------
 chem = TaurexChemistry(fill_gases=["H2", "He"], ratio=0.17)
 for g in GASES:
     chem.addGas(ConstantGas(g, mix_ratio=1e-4))
@@ -53,7 +49,6 @@ tm.add_contribution(RayleighContribution())
 tm.build()
 tm.initialize_profiles()   # fix dell'errore 'nlayers'
 
-# ---- retrieval -------------------------------------------------------------
 opt = MultiNestOptimizer(multi_nest_path="chains/", num_live_points=N_LIVE)
 opt.set_model(tm)
 opt.set_observed(obs)
@@ -70,11 +65,14 @@ opt.fit()
 MPI.COMM_WORLD.Barrier()
 if rank == 0:
 
-    # ---- risultati -------------------------------------------------------------
     f = max(glob.glob("chains/**/*post_equal_weights.dat", recursive=True), key=os.path.getmtime)
+    
     samples = np.loadtxt(f)[:, :len(names)]          # abbondanze già in log10
-    truth = np.array([np.log10(TRUTH[n]) if n in GASES else TRUTH[n] for n in names])
-    labels = [f"log10 {n}" if n in GASES else n for n in names]
+    base = [n.replace("log_", "") for n in names]            # 'log_H2O' -> 'H2O'
+    truth = np.array([np.log10(TRUTH[b]) if b in GASES else TRUTH[b] for b in base])
+    labels = [f"log10 {b}" if b in GASES else b for b in base]
+    """truth = np.array([np.log10(TRUTH[n]) if n in GASES else TRUTH[n] for n in names])
+    labels = [f"log10 {n}" if n in GASES else n for n in names]"""
     lo, med, hi = np.percentile(samples, [16, 50, 84], axis=0)
 
     with open("assignment3_taskC.txt", "w") as fh:
