@@ -1,0 +1,46 @@
+atmosphere:
+  # where TauREx finds the absorption tables
+  opacity_path: "/ca26/ext_volume/data/xsecs"
+  cia_path: "/ca26/ext_volume/data/CIA"
+
+  # STARTING model (values wrong on purpose, as in Task C)
+  planet:
+    radius: 1.0         
+    mass: 1.11          
+
+  star:
+    temperature: 5552   
+    radius: 1.14         
+
+  temperature: 1000      
+
+  pressure:
+    min: 1.0e-3         
+    max: 1.0e+6         
+    nlayers: 60          
+
+  fill_gases: ["H2", "He"]
+  he_h2_ratio: 0.17
+
+  gases:                 
+    H2O: 1.0e-4
+    CH4: 1.0e-4
+    CO2: 1.0e-4
+    CO: 1.0e-4
+
+  cia_pairs: ["H2-H2", "H2-He"]
+
+  # ---- what the retrieval does ----
+  retrieval:
+    spectrum_path: "WASP47b_taskF_input_spectrum.dat"
+    output_file: "WASP47b_assignment3_taskF_retrieved_spectrum.dat"
+    num_live_points: 200
+
+    # parameter: [lower limit, upper limit, linear or log] (same priors as Task C)
+    fit:
+      planet_radius: [0.8, 1.6, "linear"]
+      T: [500.0, 2000.0, "linear"]
+      H2O: [1.0e-9, 1.0e-1, "log"]
+      CH4: [1.0e-9, 1.0e-1, "log"]
+      CO2: [1.0e-9, 1.0e-1, "log"]
+      CO: [1.0e-9, 1.0e-1, "log"]
