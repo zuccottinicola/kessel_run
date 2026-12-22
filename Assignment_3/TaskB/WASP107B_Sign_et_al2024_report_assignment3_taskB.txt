@@ -1,0 +1,13 @@
+#Nature, Volume 630, Issue 8018, p.831-835
+#parameter   value
+
+planet_radius   0.95 R_J
+planet_mass     0.10 M_J
+temperature     482 K
+stellar_radius  0.67 R_S
+stellar_temp    4425 K
+logH2O          -1.85
+logCH4          -6.023
+logCO2          -3.33
+logCO2          -2.70
+
