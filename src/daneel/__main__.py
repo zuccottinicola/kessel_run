@@ -117,7 +117,11 @@ def main():
         fm.save()
 
     elif args.atmosphere == "retrieve":
-        parser.error("atmospheric retrieval is not implemented yet; use -a model")
+        from daneel.atmosphere.retrieval import Retrieval
+
+        r = Retrieval(input_pars['atmosphere'])
+        r.fit()
+        r.save()
 
 
     finish = datetime.now(timezone.utc)
